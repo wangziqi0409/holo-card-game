@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>全息卡牌屋 · HOLO SHOP</title>
+    <link rel="stylesheet" href="./styles/holo.css" />
+    <link rel="stylesheet" href="./styles/shop.css" />
+  </head>
+  <body>
+    <canvas id="fx-canvas"></canvas>
+    <div id="screen-flash"></div>
+    <div class="toast-stack" id="toast-stack"></div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand__logo">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <polygon points="12,2 21,12 12,22 3,12" stroke="#f5c451" stroke-width="2" fill="rgba(245,196,81,0.2)"/>
+              <circle cx="12" cy="12" r="3" fill="#fde68a"/>
+            </svg>
+          </div>
+          <div>
+            <span class="brand__title">全息卡牌屋</span>
+            <span class="brand__sub">HOLO CARD SHOP</span>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" id="nav-tabs">
+          <button class="nav-tab active" data-view="shop">进货拆包</button>
+          <button class="nav-tab" data-view="binder">卡册展柜 <span class="nav-badge" id="nav-count">0</span></button>
+          <button class="nav-tab" data-view="grading">PSA 评级所</button>
+          <button class="nav-tab" data-view="forge">工坊重铸</button>
+          <button class="nav-tab" data-view="arena">闪卡擂台</button>
+          <button class="nav-tab" data-view="upgrades">升级与图鉴</button>
+        </nav>
+
+        <div class="hud-stats">
+          <div class="stat-chip stat-chip--money" id="hud-money-chip">¥<span id="hud-money">320</span></div>
+          <div class="stat-chip stat-chip--income">+¥<span id="hud-income">0</span>/3s</div>
+          <div class="stat-chip">Day <span id="hud-day">1</span></div>
+          <button class="btn btn--sm btn--icon" id="btn-theme" title="切换深浅色模式">☀️</button>
+          <button class="btn btn--sm btn--icon" id="btn-sound" title="开关音效">🔊</button>
+        </div>
+      </div>
+
+      <div class="ticker-bar">
+        <div class="ticker-inner">
+          <div class="ticker-left">
+            <span class="live-dot"></span>
+            <span class="ticker-trend" id="hud-trend">今日行情加载中...</span>
+          </div>
+          <div class="ticker-actions">
+            <button class="btn btn--sm btn--gold" id="btn-claim-free-pack" style="display:none">🎁 拆免费奖励包 (0)</button>
+            <button class="btn btn--sm" id="btn-next-day">刷新明日行情</button>
+            <button class="btn btn--sm btn--gold" id="btn-bailout" style="display:none">领 ¥100 周转补贴</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Buyer Order Strip -->
+      <section class="order-banner" id="order-banner">
+        <div class="order-banner__left">
+          <div class="order-avatar" id="order-avatar">🎩</div>
+          <div>
+            <div class="order-banner__buyer" id="order-buyer"></div>
+            <div class="order-banner__desc" id="order-desc"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn--gold" id="btn-fulfill-order" disabled>暂无可售匹配卡</button>
+          <button class="btn btn--sm" id="btn-skip-order">换一单</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: SHOP & PACK RIP ==================== -->
+      <section class="view active" id="view-shop">
+        <!-- Walk-in Customer Haggle Strip -->
+        <div class="walkin-panel" id="walkin-panel">
+          <div class="walkin-left">
+            <div class="walkin-avatar" id="walkin-avatar">🧥</div>
+            <div>
+              <div class="walkin-head">
+                <span class="walkin-badge">🕵️ 进店淘货 · 暗箱捡漏</span>
+                <strong id="walkin-seller">神秘来客</strong>
+              </div>
+              <div class="walkin-quote" id="walkin-quote"></div>
+              <div class="walkin-clues" id="walkin-clues"></div>
+            </div>
+          </div>
+          <div class="walkin-right">
+            <div class="walkin-price-box">
+              <span class="walkin-price-label">卖家开价</span>
+              <span class="walkin-price" id="walkin-price">¥120</span>
+            </div>
+            <div class="walkin-actions">
+              <button class="btn btn--gold btn--sm" id="btn-walkin-buy">当场拿下</button>
+              <button class="btn btn--primary btn--sm" id="btn-walkin-haggle">砍价 (剩2次)</button>
+              <button class="btn btn--sm" id="btn-walkin-next">换一位来客</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pack-shelf" id="pack-shelf"></div>
+
+        <div class="rip-stage" id="rip-stage">
+          <div class="rip-empty" id="rip-empty">
+            <div class="rip-empty__icon">✦</div>
+            <div style="font-size:15.5px;font-weight:800;color:#f1f5f9">从上方陈列架挑选一包卡盒开始撕包</div>
+            <div style="font-size:12.5px;color:#94a3b8;line-height:1.55">
+              每张卡随机附带「稀有度 × 6 种全息工艺 × 限量首编」，送去 PSA 10 评级身价直翻 4.5 倍
+            </div>
+          </div>
+
+          <div class="pack-wrapper" id="pack-wrapper">
+            <div class="booster-pack" id="booster-pack">
+              <div class="pack-top-seal" id="pack-seal">
+                <span class="tear-hint">向右滑动撕开 ›››</span>
+                <div class="tear-progress" id="tear-progress"></div>
+              </div>
+              <div class="pack-body" id="pack-body">
+                <div class="pack-foil-sheen"></div>
+                <div class="pack-stage-emblem">
+                  <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+                    <polygon points="32,4 58,32 32,60 6,32" stroke="#fde68a" stroke-width="2.5" fill="rgba(245,196,81,0.14)"/>
+                    <polygon points="32,14 48,32 32,50 16,32" fill="#e0f2fe" opacity="0.9"/>
+                    <circle cx="32" cy="32" r="5" fill="#c084fc"/>
+                  </svg>
+                </div>
+                <div style="font-size:18px;font-weight:900;letter-spacing:1.4px;position:relative;z-index:2" id="pack-stage-title">经典博物包</div>
+                <div style="font-size:11px;color:#cbd5e1;margin-top:6px;letter-spacing:1px;position:relative;z-index:2" id="pack-stage-sub">CLASSIC BOOSTER · 5 CARDS</div>
+              </div>
+            </div>
+            <p class="pack-instruction">在顶部金色虚线处<strong>按住向右滑动</strong>撕开封口，或直接点击卡包</p>
+          </div>
+
+          <div class="cards-stage" id="cards-stage">
+            <div class="profit-banner" id="profit-banner"></div>
+            <div class="cards-grid" id="cards-grid"></div>
+            <div class="stage-actions">
+              <button class="btn btn--primary" id="btn-flip-all">一键翻开全部</button>
+              <button class="btn btn--green" id="btn-sell-bulk" style="display:none">一键卖掉本包低价卡 (&lt;¥80)</button>
+              <button class="btn btn--gold" id="btn-buy-again" style="display:none">再拆一包同款</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: BINDER & SHOWCASE ==================== -->
+      <section class="view" id="view-binder">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">全息展柜（<span id="showcase-used">0</span> / <span id="showcase-cap">2</span> 格）</div>
+              <div class="section-sub">将镇店闪卡摆上展台，每 3 秒自动产生参观收益；组合相同题材/高工艺/PSA 10 可激活羁绊叠加加成！</div>
+            </div>
+          </div>
+          <div class="synergy-strip" id="showcase-synergies"></div>
+          <div class="binder-grid" id="showcase-grid"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">我的卡册库存（<span id="binder-total">0</span> 张 · 总估值 ¥<span id="binder-value">0</span>）</div>
+              <div class="section-sub">点击卡面可 3D 放大检视，支持送检 PSA 或趁今日风口高价出货</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap" id="binder-filters">
+              <button class="btn btn--sm btn--primary" data-filter="all">全部</button>
+              <button class="btn btn--sm" data-filter="raw">仅未评级</button>
+              <button class="btn btn--sm" data-filter="graded">仅已评级</button>
+              <button class="btn btn--sm btn--danger" id="btn-sell-all-low">清空低价卡 (&lt;¥60)</button>
+            </div>
+          </div>
+          <div class="binder-grid" id="binder-grid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: PSA GRADING LAB ==================== -->
+      <section class="view" id="view-grading">
+        <div class="grading-layout">
+          <div class="grading-chamber">
+            <div style="font-size:14.5px;font-weight:800;letter-spacing:0.4px">PSA 光学评级封装台</div>
+            <div class="grading-preview" id="grading-preview"></div>
+            <div class="grade-dial" id="grade-dial"></div>
+            <div class="grading-result-box" id="grading-info">
+              PSA 10 满分身价 <strong>×4.5</strong> · PSA 9 <strong>×2.1</strong> · PSA 6~7 可能贬值
+            </div>
+            <div style="display:flex;gap:8px;width:100%">
+              <button class="btn btn--primary" id="btn-grade-std" style="flex:1" disabled>标准送检 (¥60)</button>
+              <button class="btn btn--gold" id="btn-grade-pro" style="flex:1" disabled>精修送检 (¥150)</button>
+            </div>
+          </div>
+
+          <div class="section-card" style="margin-bottom:0">
+            <div class="section-head">
+              <div>
+                <div class="section-title">待评级裸卡</div>
+                <div class="section-sub">优先挑「品相潜力：高」且基础价高的高罕 / 烫金卡送检，博 4.5 倍暴击</div>
+              </div>
+            </div>
+            <div class="binder-grid" id="grading-candidates"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: FORGE (CRAFT & REFORGE) ==================== -->
+      <section class="view" id="view-forge">
+        <div class="forge-tabs">
+          <button class="btn btn--primary" id="btn-forge-tab-craft">🔥 5合1 升阶熔炉</button>
+          <button class="btn" id="btn-forge-tab-reforge">✨ 全息工艺洗练台</button>
+        </div>
+
+        <!-- Sub-panel A: 5-to-1 Craft -->
+        <div class="section-card" id="forge-craft-panel">
+          <div class="section-head">
+            <div>
+              <div class="section-title">5 合 1 稀有度升阶熔炉</div>
+              <div class="section-sub">消耗 5 张同稀有度未锁卡，100% 熔炼出 1 张更高一档稀有度的新卡（R → SR → SSR → UR → PR），附带高工艺与首编加成！</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="select-input" id="craft-rarity-select">
+                <option value="R">R → 合成 SR</option>
+                <option value="SR">SR → 合成 SSR</option>
+                <option value="SSR">SSR → 合成 UR</option>
+                <option value="UR">UR → 合成 PR</option>
+              </select>
+              <button class="btn btn--sm" id="btn-craft-auto">一键选 5 张最低价</button>
+              <button class="btn btn--gold" id="btn-craft-exec" disabled>🔥 立即熔炼 (0/5)</button>
+            </div>
+          </div>
+          <div class="craft-slots" id="craft-slots"></div>
+          <div class="binder-grid" id="craft-candidates"></div>
+        </div>
+
+        <!-- Sub-panel B: Foil Reforge -->
+        <div class="section-card" id="forge-reforge-panel" style="display:none">
+          <div class="section-head">
+            <div>
+              <div class="section-title">全息工艺洗练台（¥90 + 1 张祭品卡）</div>
+              <div class="section-sub">完整保留目标卡的稀有度、限量首编与 PSA 评级，重新随机全息工艺（必出与当前不同的新工艺，且大幅偏向高阶全息）！</div>
+            </div>
+            <button class="btn btn--gold" id="btn-reforge-exec" disabled>✨ 开始洗练工艺 (¥90)</button>
+          </div>
+          <div class="reforge-workbench">
+            <div class="reforge-slot-box">
+              <div class="reforge-slot-title">① 目标卡（保留本体与评级）</div>
+              <div class="reforge-preview" id="reforge-target-preview"></div>
+              <div class="reforge-hint" id="reforge-target-info">从下方列表点击「设为目标卡」</div>
+            </div>
+            <div class="reforge-arrow">⚡</div>
+            <div class="reforge-slot-box">
+              <div class="reforge-slot-title">② 祭品卡（洗练后消耗）</div>
+              <div class="reforge-preview" id="reforge-sac-preview"></div>
+              <div class="reforge-hint" id="reforge-sac-info">从下方列表点击「设为祭品」</div>
+            </div>
+          </div>
+          <div class="binder-grid" id="reforge-candidates" style="margin-top:18px"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: 3V3 HOLO ARENA ==================== -->
+      <section class="view" id="view-arena">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">⚔️ 店内 3v3 闪卡擂台赛（累计胜场：<span id="arena-wins">0</span> · 当前连胜：<span id="arena-streak">0</span>）</div>
+              <div class="section-sub">每张卡的 HP/ATK、全息工艺与 PSA 评级都会转化为真实战力！每达成 2 连胜额外赠送 1 包免费奖励卡包！</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn--sm" id="btn-arena-auto">一键上阵最强 3 卡</button>
+              <button class="btn btn--gold" id="btn-arena-fight" disabled>⚔️ 开战领赏金</button>
+            </div>
+          </div>
+
+          <div class="arena-matchup">
+            <div class="arena-side">
+              <div class="arena-side__head">
+                <strong>🏛️ 我方镇店阵容</strong>
+                <span class="price-tag">总战力 <span id="arena-my-power">0</span></span>
+              </div>
+              <div class="arena-team-row" id="arena-my-team"></div>
+            </div>
+            <div class="arena-vs">VS</div>
+            <div class="arena-side">
+              <div class="arena-side__head">
+                <strong id="arena-rival-title">踢馆对手</strong>
+                <span class="price-tag">赏金 ¥<span id="arena-reward">150</span></span>
+              </div>
+              <div class="arena-team-row" id="arena-rival-team"></div>
+            </div>
+          </div>
+
+          <!-- Live Battle Stage -->
+          <div class="battle-stage" id="battle-stage" style="display:none">
+            <div class="battle-fighters">
+              <div class="fighter-col" id="fighter-left"></div>
+              <div class="battle-center">
+                <div class="battle-round" id="battle-round">ROUND 1</div>
+                <div class="battle-callout" id="battle-callout">准备开战...</div>
+                <button class="btn btn--sm" id="btn-battle-skip">⚡ 跳过演播</button>
+              </div>
+              <div class="fighter-col" id="fighter-right"></div>
+            </div>
+            <div class="battle-log" id="battle-log"></div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">选择 3 张出战主力</div>
+              <div class="section-sub">优先上阵高稀有度、烫金/彩虹工艺及 PSA 9~10 满分卡（PSA 10 战力飙升 +55%！）</div>
+            </div>
+          </div>
+          <div class="binder-grid" id="arena-roster"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: UPGRADES & DEX ==================== -->
+      <section class="view" id="view-upgrades">
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">店铺与设备升级</div>
+              <div class="section-sub">永久提升高罕爆率、PSA 10 满分率、卖卡溢价与展柜被动收益</div>
+            </div>
+            <button class="btn btn--sm btn--danger" id="btn-reset-save">重置存档</button>
+          </div>
+          <div class="upgrades-grid" id="upgrades-grid"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-head">
+            <div>
+              <div class="section-title">博物名画图鉴（<span id="dex-progress">0</span> / <span id="dex-total">60</span>）</div>
+              <div class="section-sub" id="dex-bonus-text">图鉴里程碑：10 张 +10% · 25 张 +20% · 45 张 +30% · 集齐 60 张全图鉴 +50% 全店估值</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap" id="dex-filters">
+              <button class="btn btn--sm btn--primary" data-dex-theme="all">全部 (60)</button>
+              <button class="btn btn--sm" data-dex-theme="神话">神话</button>
+              <button class="btn btn--sm" data-dex-theme="浮世绘">浮世绘</button>
+              <button class="btn btn--sm" data-dex-theme="幻境">幻境</button>
+              <button class="btn btn--sm" data-dex-theme="野兽">野兽</button>
+              <button class="btn btn--sm" data-dex-theme="骑士">骑士</button>
+              <button class="btn btn--sm" data-dex-theme="珍宝">珍宝</button>
+            </div>
+          </div>
+          <div class="dex-grid" id="dex-grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Evening Auction Modal -->
+    <div class="inspect-modal" id="auction-modal">
+      <div class="auction-dialog">
+        <div class="auction-head">
+          <div>
+            <div class="auction-title">🔨 晚间全息拍卖行</div>
+            <div class="auction-sub">挑动买家加价博取超高溢价，但太贪可能导致买家离席流拍（流拍仅扣 ¥30 挂拍费，卡牌退回）</div>
+          </div>
+          <button class="btn btn--sm" id="btn-close-auction">退出</button>
+        </div>
+
+        <div class="auction-body">
+          <div class="auction-card-col">
+            <div class="auction-card-wrap" id="auction-card-wrap"></div>
+            <div class="auction-val-hint" id="auction-val-hint"></div>
+          </div>
+
+          <div class="auction-right-col">
+            <div class="auction-bid-board">
+              <div>
+                <div class="auction-bid-label">当前最高报价</div>
+                <div class="auction-bid-amount" id="auction-current-bid">¥0</div>
+              </div>
+              <div class="auction-leader" id="auction-leader">领拍：-</div>
+            </div>
+
+            <div class="auction-bidders" id="auction-bidders"></div>
+
+            <div class="auction-actions" id="auction-actions">
+              <button class="btn btn--primary" id="btn-auc-showcase">✨ 展示3D细节（稳健抬价）</button>
+              <button class="btn btn--danger" id="btn-auc-hype">🔥 渲染稀缺度（搏暴击）</button>
+              <button class="btn btn--gold" id="btn-auc-gavel">🔨 落槌成交！</button>
+            </div>
+
+            <div class="auction-logs" id="auction-logs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3D Inspect Modal -->
+    <div class="inspect-modal" id="inspect-modal">
+      <div class="inspect-wrap" id="inspect-wrap"></div>
+      <div style="font-size:13px;color:#cbd5e1;text-align:center" id="inspect-caption"></div>
+      <button class="btn" id="btn-close-inspect">关闭检视 (ESC)</button>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
