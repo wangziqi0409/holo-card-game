@@ -59,6 +59,7 @@ docs/promo/source/     宣传片的逐帧渲染源码（HTML + headless Chrome�
 
 ## 素材与许可
 
-- 代码以 [MIT License](LICENSE) 开源。
+- 本项目以 [GNU General Public License v3.0](LICENSE)（GPL-3.0-only）开源。修改后再分发时，需要同样以 GPL-3.0 开源并保留版权与许可声明。
+- `holo-card-shop/` 和 `holo-pack-lab/` 中的全息卡面光效（`styles/holo.css` 的多层混合着色器、指针追踪变量与分层结构，以及配套的纹理生成和指针交互逻辑）派生自 [simeydotme/pokemon-cards-css](https://github.com/simeydotme/pokemon-cards-css)（© Simon Goellner，GPL-3.0），并在此基础上做了修改和性能优化。本项目与宝可梦（Pokémon）及其版权方没有关联，也不包含任何宝可梦素材。
 - 卡面画作来自博物馆开放获取（Open Access）馆藏中的公有领域（CC0）作品，主要来自芝加哥艺术学院（Art Institute of Chicago）。卡牌名称、数值和技能是本项目的原创设定。如发现素材授权有问题，请提 issue。
 - 名画对决的玩法受《炉石传说》（Hearthstone）等集换式卡牌游戏启发，采用了这类游戏通用的规则框架（法力成长、随从对战、英雄技能等）。本项目与暴雪娱乐（Blizzard Entertainment）没有任何关联，也未获其认可或授权；《炉石传说》是暴雪娱乐的商标。
