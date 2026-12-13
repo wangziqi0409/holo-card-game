@@ -74,6 +74,24 @@ const RAW_CARDS = [
   ['foot-pavise', '步战铁纹大盾', 'FOOT COMBAT PAVISE', '15th C. Armory', '骑士', 244, 174, 'R', 'reverse-holo', 'foot-pavise.jpg', ['#141418', '#2c2d38', '#cbd5e1', '#f87171'], '重盾固守阵', '稳扎步战阵脚，大幅减免受到的伤害。'],
   ['baselard-blade', '中世纪双刃短剑', 'MEDIEVAL BASELARD', '14th C. Armory', '骑士', 216, 195, 'R', 'reverse-holo', 'baselard-blade.jpg', ['#141218', '#302938', '#e2e8f0', '#fb923c'], '疾风双刃刺', '近身灵巧刺击，快速消耗对手血量。'],
   ['marseille-bay', '马赛海湾暮色', 'BAY OF MARSEILLE', 'Paul Cézanne', '幻境', 230, 182, 'R', 'reverse-holo', 'marseille-bay.jpg', ['#0a1929', '#193b5c', '#60a5fa', '#fcd34d'], '地中海蔚蓝波', '平静海湾映出夕阳，稳健输出并回复体力。'],
+
+  // ==================== EXPANSION II (+16 cards -> 76 total) ====================
+  ['phoenix-screen', '金箔樱枫凤凰屏', 'GOLD LEAF CHERRY & MAPLES', 'Tosa Mitsuoki', '浮世绘', 348, 286, 'PR', 'rainbow-secret', 'phoenix-screen.jpg', ['#261704', '#6b3e0a', '#fbbf24', '#fb7185'], '涅槃金箔烈焰', '金屏落英化作凤凰之火，涅槃复生灼尽敌阵。'],
+  ['la-peri', '云端仙灵·佩里', 'LA PERI', 'Gustave Moreau', '神话', 344, 288, 'PR', 'gold-secret', 'la-peri.jpg', ['#150b29', '#3d1b63', '#f472b6', '#7dd3fc'], '天穹星莲庇佑', '仙灵御龙降临，魔免护盾加身并强化全手牌。'],
+  ['medusa-gaze', '珀尔修斯与美杜莎', 'PERSEUS & MEDUSA', 'Paolo Farinati', '神话', 318, 274, 'UR', 'cosmos-holo', 'medusa-gaze.jpg', ['#12141c', '#2d3345', '#c084fc', '#fbbf24'], '石化凝视裁决', '高举蛇发魔首，瞬间冻结并震慑敌方全阵。'],
+  ['water-spirit', '深海灵眸守护者', 'GUARDIAN SPIRIT OF WATERS', 'Odilon Redon', '幻境', 322, 266, 'UR', 'vstar-prism', 'water-spirit.jpg', ['#071624', '#143852', '#38bdf8', '#c4b5fd'], '潮汐镜影回溯', '深海之灵掀动时空波纹，令敌方强敌退回手牌。'],
+  ['joust-armor', '黑钢重骑比武铠', 'ARMOR FOR THE JOUST', '16th C. Imperial Armory', '骑士', 326, 262, 'UR', 'gold-secret', 'joust-armor.jpg', ['#11131a', '#2c3140', '#f5c451', '#cbd5e1'], '铁骑突袭破阵', '披挂帝国比武重铠高速突击，复生不屈死战。'],
+  ['osiris-statue', '奥西里斯冥界金像', 'PTAH-SOKAR-OSIRIS', 'Ancient Egyptian', '珍宝', 316, 260, 'UR', 'gold-secret', 'osiris-statue.jpg', ['#1f1404', '#543508', '#fbbf24', '#34d399'], '冥王复活圣谕', '以法老金像之力唤醒全手牌随从的古老力量。'],
+  ['mirror-bronze', '古埃及青铜神镜', 'ANCIENT BRONZE MIRROR', 'Ancient Egyptian', '珍宝', 300, 240, 'SSR', 'vstar-prism', 'mirror-bronze.jpg', ['#1c1608', '#4a3812', '#fde047', '#7dd3fc'], '镜面幻身映照', '在青铜神镜中映出友方强者的完美镜像。'],
+  ['hourglass-gold', '洛可可黄金时计', 'ROCOCO GOLD CLOCK', 'Jean Pierre Latz', '珍宝', 296, 238, 'SSR', 'gold-secret', 'hourglass-gold.jpg', ['#211506', '#57370c', '#fbbf24', '#e2e8f0'], '时计逆流回手', '拨回黄金指针，将敌方随从送回手牌并抽牌。'],
+  ['dragon-ewer', '双龙戏珠青花执壶', 'PAIRED DRAGON EWER', 'Imperial Kiln', '珍宝', 298, 244, 'SSR', 'cosmos-holo', 'dragon-ewer.jpg', ['#08182b', '#143b66', '#38bdf8', '#e0f2fe'], '御窑龙泉夺心', '流光青花双龙缠绕，策反敌方低攻随从倒戈。'],
+  ['knights-lances', '裂枪骑士团大会', 'KNIGHTS BREAKING LANCES', 'Lucas Cranach', '骑士', 294, 248, 'SSR', 'regular-holo', 'knights-lances.jpg', ['#1c140e', '#4a311e', '#fb923c', '#fde68a'], '裂枪突袭连斩', '骑枪交错冲锋突袭，瞬间撕裂敌方前排随从。'],
+  ['wounded-leopard', '狂野雪原花豹', 'WILD LEOPARD', 'Meissen Master', '野兽', 268, 230, 'SR', 'regular-holo', 'wounded-leopard.jpg', ['#1f160d', '#4d361c', '#fb923c', '#fef08a'], '猎豹疾影突袭', '蓄势扑击敌方随从，并附带致命爪击。'],
+  ['sphinx-guardian', '圣殿狮身人面像', 'SPHINX GUARDIAN', 'Ancient Egyptian', '野兽', 284, 214, 'SR', 'gold-secret', 'sphinx-guardian.jpg', ['#1e1608', '#4a3512', '#f5c451', '#cbd5e1'], '不朽石像复生', '以千年圣石之躯守护防线，倒下后再度复生。'],
+  ['saint-lazare', '圣拉扎尔蒸汽幻站', 'GARE SAINT-LAZARE', 'Claude Monet', '幻境', 266, 222, 'SR', 'cosmos-holo', 'saint-lazare.jpg', ['#0e1724', '#263a54', '#93c5fd', '#e2e8f0'], '蒸汽迷雾魔免', '浓密铁道蒸汽遮蔽法术锁定，稳步积累灵感。'],
+  ['roman-necklace', '古罗马赤金项链', 'ROMAN GOLD NECKLACE', 'Ancient Roman', '珍宝', 260, 220, 'SR', 'gold-secret', 'roman-necklace.jpg', ['#211206', '#542c0c', '#fbbf24', '#fb7185'], '赤金护体赐福', '为友方随从披挂皇家赤金，获守护与护盾。'],
+  ['dragon-dish', '御赐蟠龙彩瓷盘', 'IMPERIAL DRAGON DISH', 'Ming / Qing Master', '珍宝', 240, 200, 'R', 'regular-holo', 'dragon-dish.jpg', ['#091a24', '#164257', '#38bdf8', '#fde047'], '龙纹破晓烈焰', '释放青瓷龙焰灼伤目标，若斩杀则抽牌护甲。'],
+  ['siege-helmet', '铁壁攻城重盔', 'SIEGE HELMET', '17th C. Armory', '骑士', 248, 176, 'R', 'reverse-holo', 'siege-helmet.jpg', ['#10131a', '#262d3b', '#94a3b8', '#7dd3fc'], '重盔魔免铁壁', '厚重攻城钢盔隔绝敌方法术，坚守防线。'],
 ];
 
 export const CARD_POOL = RAW_CARDS.map((c, idx) => ({

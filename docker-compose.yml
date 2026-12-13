@@ -1,0 +1,20 @@
+services:
+  holo-card-shop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: holo-card-shop:latest
+    container_name: holo-card-shop
+    restart: unless-stopped
+    ports:
+      - "${SHOP_PORT:-8088}:80"
+
+  holo-card-battle:
+    build:
+      context: .
+      dockerfile: Dockerfile.battle
+    image: holo-card-battle:latest
+    container_name: holo-card-battle
+    restart: unless-stopped
+    ports:
+      - "${BATTLE_PORT:-8089}:80"

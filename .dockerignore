@@ -1,0 +1,10 @@
+.git
+.gitignore
+.DS_Store
+**/node_modules
+pokemonpacks
+holo-pack-lab
+deploy.sh
+docker-compose.yml
+*.tar
+*.tar.gz

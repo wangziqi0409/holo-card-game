@@ -1,0 +1,19 @@
+FROM node:22-alpine
+
+WORKDIR /workspace/holo-card-battle
+
+COPY holo-card-battle/package.json holo-card-battle/package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY holo-card-shop/js/cardPool.js /workspace/holo-card-shop/js/cardPool.js
+COPY holo-card-battle/server/ ./server/
+COPY holo-card-battle/src/game/ ./src/game/
+COPY holo-card-battle/dist/ ./dist/
+
+ENV PORT=80
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1/healthz >/dev/null 2>&1 || exit 1
+
+CMD ["node", "server/index.mjs"]
